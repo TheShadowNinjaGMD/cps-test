@@ -6,11 +6,7 @@
 [![Stars](https://img.shields.io/github/stars/TheShadowNinjaGMD/cps-test?style=flat)](https://github.com/TheShadowNinjaGMD/cps-test/stargazers)
 <!-- badges:end -->
 
-> A simple tester for your Clicks per Second
-
-## Overview
-
-A simple tester for your Clicks per Second
+> A simple tester for your clicks per second (CPS).
 
 ## Getting started
 

@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Top language](https://img.shields.io/github/languages/top/TheShadowNinjaGMD/cps-test)
 [![Stars](https://img.shields.io/github/stars/TheShadowNinjaGMD/cps-test?style=flat)](https://github.com/TheShadowNinjaGMD/cps-test/stargazers)
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://theshadowninjagmd.github.io/cps-test/)
 <!-- badges:end -->
 
 > A simple tester for your clicks per second (CPS).

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>CPS Test</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5.5' fill='%230a84ff'/%3E%3Cg transform='translate(4.8 4.8) scale(.6)'%3E%3Cpath fill='white' d='M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f2f2f7; --card: rgba(255,255,255,.72); --fill: rgba(120,120,128,.12);
+    --text: #1c1c1e; --dim: #6e6e73; --line: rgba(60,60,67,.16);
+    --accent: #0a84ff; --accent-press: #0071e3; --on-accent: #fff;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --card: rgba(28,28,30,.72); --fill: rgba(120,120,128,.24);
+      --text: #f5f5f7; --dim: #98989f; --line: rgba(84,84,88,.5); }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100dvh; display: grid; place-items: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: var(--bg); color: var(--text); font-family: var(--font);
+  }
+  svg.i { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+  .card {
+    width: min(100%, 460px); padding: 20px; border-radius: 28px;
+    background: var(--card); border: .5px solid var(--line);
+    -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+    view-transition-name: card;
+  }
+  header { display: flex; align-items: center; gap: 10px; margin: 2px 4px 18px; }
+  header .i { font-size: 28px; color: var(--accent); }
+  h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+
+  .row { background: var(--fill); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+  .row label { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; color: var(--dim); margin-bottom: 8px; }
+  .row label b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; height: 28px; }
+  input[type=range]:disabled { opacity: .4; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--fill); border-radius: 14px; padding: 12px 6px; text-align: center; }
+  .stat span { display: block; font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+  .stat output { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+  #pad {
+    all: unset; box-sizing: border-box; width: 100%; height: clamp(190px, 38dvh, 280px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 22px; background: var(--accent); color: var(--on-accent);
+    font-size: 1.25rem; font-weight: 600; cursor: pointer; user-select: none; -webkit-user-select: none;
+    touch-action: manipulation; transition: transform .12s ease, background .12s ease;
+  }
+  #pad .i { font-size: 56px; }
+  #pad:active { transform: scale(.975); background: var(--accent-press); }
+  #pad:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 3px; }
+  #pad.run .i { animation: pulse .25s ease; }
+  @keyframes pulse { 50% { transform: scale(1.18); } }
+
+  .result { display: none; text-align: center; padding: 8px 0 0; }
+  .result .rank-icon { font-size: 56px; color: var(--accent); }
+  .score { font-size: 4.5rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .unit { color: var(--dim); font-size: .85rem; margin-bottom: 14px; }
+  .rank { font-size: 1.1rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 16px; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .meta div { background: var(--fill); border-radius: 14px; padding: 10px; font-size: .75rem; color: var(--dim); }
+  .meta b { display: block; font-size: 1.2rem; color: var(--text); font-variant-numeric: tabular-nums; }
+  .btn {
+    all: unset; box-sizing: border-box; width: 100%; padding: 15px; border-radius: 14px; text-align: center;
+    background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 8px;
+  }
+  .btn:active { background: var(--accent-press); }
+  .btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 2px; }
+  .hint { text-align: center; font-size: .75rem; color: var(--dim); margin: 12px 0 0; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
+</svg>
+
+<main class="card">
+  <div id="active">
+    <header>
+      <svg class="i"><use href="#i-touch"/></svg>
+      <h1>CPS Test</h1>
+    </header>
+
+    <div class="row">
+      <label for="slider"><span>Duration</span><b id="dur-label">5s</b></label>
+      <input type="range" id="slider" min="1" max="60" value="5">
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Time</span><output id="t">5.00</output></div>
+      <div class="stat"><span>Clicks</span><output id="c">0</output></div>
+      <div class="stat"><span>CPS</span><output id="l">0.0</output></div>
+    </div>
+
+    <button id="pad" type="button">
+      <svg class="i"><use href="#i-touch"/></svg>
+      <span id="pad-text">Tap to start</span>
+    </button>
+    <p class="hint">Click, tap or press Space</p>
+  </div>
+
+  <div id="done" class="result" aria-live="polite">
+    <svg class="i rank-icon"><use href="#i-trophy"/></svg>
+    <p class="score" id="f">0.00</p>
+    <p class="unit">clicks per second</p>
+    <p class="rank" id="r">RANK</p>
+    <div class="meta">
+      <div><b id="total">0</b>Total clicks</div>
+      <div><b id="best">0.00</b>Best (<span id="best-dur">5s</span>)</div>
+    </div>
+    <button class="btn" id="again" type="button"><svg class="i"><use href="#i-refresh"/></svg>Try again</button>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const n = { t:$('t'), c:$('c'), l:$('l'), f:$('f'), r:$('r'), pad:$('pad'), padText:$('pad-text'),
+    slider:$('slider'), durLabel:$('dur-label'), active:$('active'), done:$('done'),
+    total:$('total'), best:$('best'), bestDur:$('best-dur'), again:$('again') };
+
+  let clicks = 0, running = false, startTime = 0, limit = 5000, raf = 0;
+
+  const store = {
+    get(k) { try { return parseFloat(localStorage.getItem(k)) || 0; } catch { return 0; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+
+  const rankFor = cps => cps >= 12 ? 'CHEETAH' : cps >= 9 ? 'RABBIT' : cps >= 6 ? 'ELEPHANT' : 'TURTLE';
+
+  n.slider.addEventListener('input', e => {
+    limit = e.target.value * 1000;
+    n.durLabel.textContent = e.target.value + 's';
+    n.t.textContent = Number(e.target.value).toFixed(2);
+  });
+
+  const hit = () => {
+    if (!running) {
+      running = true; startTime = performance.now();
+      n.slider.disabled = true; n.padText.textContent = 'Keep clicking!';
+      raf = requestAnimationFrame(tick);
+    }
+    clicks++; n.c.textContent = clicks;
+  };
+
+  n.pad.addEventListener('pointerdown', e => { e.preventDefault(); hit(); });
+  n.pad.addEventListener('keydown', e => {            // keyboard: Space/Enter
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) hit(); }
+  });
+  window.addEventListener('keydown', e => {           // Space anywhere on the test screen
+    if (e.code === 'Space' && !n.active.hidden && document.activeElement !== n.pad
+        && document.activeElement !== n.slider) { e.preventDefault(); if (!e.repeat) hit(); }
+  });
+
+  function tick(now) {
+    const elapsed = now - startTime;
+    n.t.textContent = Math.max(0, (limit - elapsed) / 1000).toFixed(2);
+    if (elapsed > 150) n.l.textContent = (clicks / (elapsed / 1000)).toFixed(1);
+    elapsed < limit ? raf = requestAnimationFrame(tick) : end();
+  }
+
+  function end() {
+    running = false; cancelAnimationFrame(raf);
+    const cps = clicks / (limit / 1000);
+    n.f.textContent = cps.toFixed(2);
+    n.r.textContent = rankFor(cps);
+    n.total.textContent = clicks;
+    const key = 'cps-best-' + limit / 1000;
+    const prev = store.get(key);
+    if (cps > prev) store.set(key, cps);
+    n.best.textContent = Math.max(cps, prev).toFixed(2);
+    n.bestDur.textContent = limit / 1000 + 's';
+    swap(true);
+  }
+
+  function swap(showDone) {
+    const apply = () => {
+      n.active.hidden = showDone;
+      n.done.style.display = showDone ? 'block' : 'none';
+      if (showDone) n.again.focus({ preventScroll: true });
+    };
+    document.startViewTransition ? document.startViewTransition(apply) : apply();
+  }
+
+  n.again.addEventListener('click', () => {
+    clicks = 0; running = false;
+    n.c.textContent = '0'; n.l.textContent = '0.0';
+    n.t.textContent = (limit / 1000).toFixed(2);
+    n.slider.disabled = false; n.padText.textContent = 'Tap to start';
+    swap(false);
+  });
+})();
+</script>
+</body>
+</html>

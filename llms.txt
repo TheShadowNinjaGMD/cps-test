@@ -1,0 +1,11 @@
+# CPS Test
+
+> A simple tester for your clicks per second (CPS).
+
+CPS Test is a free, open-source web app that runs in the browser by TheShadowNinjaGMD.
+
+## Links
+
+- [Source code](https://github.com/TheShadowNinjaGMD/cps-test): the repository, including the README and licence
+- [Live version](https://theshadowninjagmd.github.io/cps-test/): runs in the browser, no install
+- [More projects by TheShadowNinjaGMD](https://theshadowninjagmd.github.io/): portfolio of apps, games and tools
